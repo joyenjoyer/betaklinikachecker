@@ -1,0 +1,37 @@
+name: Check Beta Klinika slots
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # GitHub may run this a few minutes late
+  workflow_dispatch: {}       # lets you run it by hand from the Actions tab
+
+concurrency:
+  group: check-slots
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # Remember which slots were already reported. Cache entries can't be
+      # overwritten, so each run saves under a new key and restores the newest.
+      - name: Restore seen slots
+        uses: actions/cache@v4
+        with:
+          path: seen_slots.json
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check for earlier slots
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CUTOFF: ${{ vars.CUTOFF || '2027-01-20T10:20' }}
+          STATE_FILE: seen_slots.json
+        run: python check_slots.py
