@@ -32,7 +32,6 @@ jobs:
       - name: Check for earlier slots
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
           CUTOFF: ${{ vars.CUTOFF || '2027-01-20T10:20' }}
           STATE_FILE: seen_slots.json
         run: python check_slots.py
