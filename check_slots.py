@@ -34,6 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.environ.get("STATE_FILE", os.path.join(HERE, "seen_slots.json"))
 CUTOFF = datetime.fromisoformat(os.environ.get("CUTOFF", "2027-01-20T10:20")).replace(tzinfo=TZ)
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
+NOTIFY_EMAIL = os.environ.get("NOTIFY_EMAIL", "")  # optional, also email the alert
 
 
 def get(endpoint, **extra):
@@ -85,15 +86,18 @@ def notify(message):
     if not NTFY_TOPIC:
         print("NTFY_TOPIC not set; would send:\n" + message)
         return
+    headers = {
+        "Title": "Beta Klinika: earlier slot with Dr Tamasi",
+        "Priority": "high",
+        "Tags": "calendar",
+        "Click": "https://betaklinika.hu/idopontfoglalas",
+    }
+    if NOTIFY_EMAIL:
+        headers["Email"] = NOTIFY_EMAIL  # ntfy.sh forwards the alert by email
     req = urllib.request.Request(
         f"https://ntfy.sh/{NTFY_TOPIC}",
         data=message.encode("utf-8"),
-        headers={
-            "Title": "Beta Klinika: earlier slot with Dr Tamasi",
-            "Priority": "high",
-            "Tags": "calendar",
-            "Click": "https://betaklinika.hu/idopontfoglalas",
-        },
+        headers=headers,
     )
     urllib.request.urlopen(req, timeout=20).read()
 
